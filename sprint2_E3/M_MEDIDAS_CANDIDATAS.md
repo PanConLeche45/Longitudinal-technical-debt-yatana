@@ -69,6 +69,48 @@ igual. Aquí los dos socios **sí** son de diseño (familia de rangos creada jun
 
 ---
 
+## Especificación de cálculo (Sprint 3, contrato de datos v1.0)
+
+Punto B2 del Sprint 3: dejar por escrito, sin ambigüedad, de qué está hecha cada medida.
+Todo lo de esta sección está implementado en `scripts/extract_cochange.py` y verificado por
+`scripts/test_sprint3_e3.py` (19/19, 7 negativas).
+
+| Elemento | Decisión | Dónde |
+|---|---|---|
+| **Umbral de repetición k** | `k = 2`. Un par visto **una sola vez** se reporta en PAIRS pero no cuenta como acoplamiento: no distingue coincidencia de dependencia. Fijado antes de ver resultados. | D6 |
+| **Universo** | Archivos `.java` bajo `src/main/java` **vivos en el árbol del decision commit** (`git ls-tree -r <sha>`). Los tests se excluyen por defecto: el par `Clase` ↔ `ClaseTest` co-cambia por convención, no por diseño. | D3 |
+| **Merges** | Excluidos (`--no-merges`). Un merge vuelve a listar cambios ya contados en sus padres; incluirlos duplicaría pares. | D2 |
+| **Commits masivos** | Se excluyen del conteo los commits que tocan **más de 50** archivos del universo (barridos de licencia, migraciones, ortografía). El umbral se evalúa sobre la **huella completa** del commit, no sobre el subconjunto del episodio que se esté midiendo: ser un evento global es propiedad del commit. Sensibilidad 50 vs 100: ρ = 0.97. | D4, D9 |
+| **Frontera de episodio** | El recorrido de cada artefacto focal se detiene en el commit que lo dio de alta por última vez (status `A` sobre su ruta canónica). Un **renombre continúa** el episodio; una **reintroducción abre uno nuevo y no hereda** historia. Los commits anteriores se cuentan aparte en `n_commits_episodio_previo_no_contados`. | D7 |
+| **Numerador** `cc_t(f,g)` | Commits **del episodio vigente de f** en los que cambian *f* y *g*. Los pares se cuentan de forma **dirigida**: `cc(f,g)` y `cc(g,f)` pueden diferir si *f* y *g* tienen episodios de distinta longitud. | D8 |
+| **Denominador** `n_t(f)` | `n_commits_e3`: commits elegibles del episodio vigente de *f* que tocan *f*. **Mismo conjunto** que recorre el numerador, de modo que `cc(f,g) / n(f) ≤ 1` siempre. No incluye los masivos excluidos (que se informan aparte en `n_commits_excluded_large`) ni los del episodio previo. | D4, D7, D8 |
+| **Historias vacías** | Si `n_t(f) = 0` (el archivo existe en el corte pero no tiene commits elegibles en su episodio): `M1 = 0`, `M2 = 0.0`, `confidence` se escribe **vacío**, nunca `0`, para no confundir "sin datos" con "confianza nula". `evidence_status = ausente`. | — |
+| **Archivo ausente del corte** | Si la ruta no está en el árbol del decision commit: `exists_at_decision = 0` y `evidence_status = no_aplicable`. El integrador lo registra como incidencia; la fila no describe un artefacto observable en ese corte. | — |
+| **Identidad no sustentada** | Si E2 marca `identity_status = indeterminado*`, las medidas se calculan igual pero se etiquetan `evidence_status = no_verificable`: el número existe, su atribución a ese artefacto no está sustentada. | — |
+
+### Verificación del cálculo
+
+Tres comprobaciones independientes, no una sola:
+
+1. **Contra conteo manual.** Los dos ejemplos de arriba (C028 y F026) se contaron a mano desde
+   `git log` y coinciden con la salida del script, incluidos los commits masivos excluidos.
+2. **Contra la otra familia de evidencia.** En el fixture controlado, `prior_commits` de E2 y
+   `n_commits_e3` de E3 coinciden en los tres artefactos (3, 1, 1), calculados por dos
+   implementaciones distintas, de dos personas distintas, sin acordar el código.
+3. **Contra la identidad declarada.** El extractor deriva por su cuenta el número de episodio
+   desde las altas observadas en la historia del corte y lo contrasta con el `episode_id` que
+   publica E2 (`episode_check` del manifiesto). En el fixture: 0 discrepancias.
+
+### Qué cambió respecto del Sprint 2
+
+Antes del Sprint 3 el extractor recorría **todos** los commits ancestros que tocaban la ruta,
+incluidos los anteriores a un borrado y recreación. Para un artefacto reintroducido eso
+heredaba la historia del episodio muerto e inventaba acoplamiento. En el fixture, Beta pasaba
+de 4 commits y `M1 = 1, M2 = 1.0` a los valores correctos de su episodio nuevo: **1 commit,
+`M1 = 0`, `M2 = 0.0`**. La corrección no afecta a ningún artefacto sin reintroducción.
+
+---
+
 ## Limitaciones
 
 | | M1 | M2 |

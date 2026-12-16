@@ -1,0 +1,71 @@
+{
+  "script": "scripts/extract_cochange.py",
+  "command": "sprint2_E3/scripts/extract_cochange.py --repo /home/claude/repos/commons-lang --project commons-lang --decision-ref rel/commons-lang-3.20.0 --registry /tmp/reg_lang_T5.csv --out /tmp/lang_contrato",
+  "git_log_command": "git log --no-merges -M --name-status --format=@@%H|%cI|%aI 598dfc163b8b410fb3bb8794521206ec8dcec82a",
+  "execution_utc": "2026-12-16T18:24:44+00:00",
+  "git_version": "git version 2.43.0",
+  "python_version": "3.13.18",
+  "repo_remote": "https://github.com/apache/commons-lang.git",
+  "repo_head_at_run": "fc5b3f6270ed6a9809cd014b41047c5763f2fff1",
+  "contract_version": "1.0",
+  "integration_key": [
+    "project_id",
+    "artifact_id",
+    "episode_id",
+    "decision_sha"
+  ],
+  "identity_source": "reg_lang_T5.csv",
+  "project_id": "commons-lang",
+  "decision_ref": "rel/commons-lang-3.20.0",
+  "decision_sha": "598dfc163b8b410fb3bb8794521206ec8dcec82a",
+  "decision_time": "2025-11-12T19:55:59+00:00",
+  "params": {
+    "max_files": 50,
+    "k": 2,
+    "include_tests": false,
+    "roots": [
+      "src/main/java/"
+    ],
+    "no_merges": true,
+    "rename_detection": "-M",
+    "episode_boundary": true
+  },
+  "universe_size": 259,
+  "n_focal_artifacts": 30,
+  "registry_rows_discarded_other_cuts": 0,
+  "range": {
+    "first_commit_used": "6627f7ad8fb08d6c23b83d6c9f0a6830e9e7085a",
+    "first_commit_date": "2002-07-19T03:35:56+00:00",
+    "last_commit_used": "3d673ad82c2cdc67c12cc517a4f334fd84fe2e3b",
+    "last_commit_date": "2025-11-11T13:12:34-05:00"
+  },
+  "n_commits_in_history": 8764,
+  "n_commits_used": 4418,
+  "n_commits_excluded_large": 16,
+  "temporal_check": {
+    "max_committer_date_used": "2025-11-11T13:12:34-05:00",
+    "max_author_date_used": "2025-11-11T13:12:34-05:00",
+    "all_dates_le_decision_time": true,
+    "only_ancestors_of_decision_commit": true,
+    "commits_after_decision_in_clone_not_used": 1332
+  },
+  "ancestry_check": {
+    "method": "pertenencia de cada commit usado al conjunto `git rev-list <decision_sha>`",
+    "ancestors_of_decision_sha": 8991,
+    "commits_verified": 4418,
+    "commits_not_ancestors": 0,
+    "examples_not_ancestors": []
+  },
+  "episode_check": {
+    "method": "nº de episodio declarado por E2 contra las altas (status 'A') observadas sobre la ruta canónica en la historia de este corte",
+    "focal_with_episode_id": 30,
+    "mismatches": 0,
+    "examples_mismatches": [],
+    "focal_with_prior_episode_commits_excluded": [
+      [
+        "src/main/java/org/apache/commons/lang3/ClassUtils.java",
+        2
+      ]
+    ]
+  }
+}
